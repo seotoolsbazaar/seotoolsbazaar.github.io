@@ -72,9 +72,99 @@
 <p>Run a Google PageSpeed test and see performance, SEO score and Core Web Vitals metrics.</p><a class="open" href="page-speed-checker.html">Open Tool →</a></article><article class="card tool-card" data-name="ip address lookup ip address lookup website-checker-tools">
 <div class="icon">📍</div><h3><a href="ip-address-lookup.html" style="color:inherit">IP Address Lookup</a></h3>
 <p>See your public IP address and look up location and ISP details for any IP.</p><a class="open" href="ip-address-lookup.html">Open Tool →</a></article></div></main>
-<script>function filterTools(){var q=document.getElementById('q').value.toLowerCase();
-document.querySelectorAll('.tool-card').forEach(function(c){c.style.display=c.dataset.name.indexOf(q)>-1?'':'none'})}</script><footer><div class="wrap"><div class="foot">
-    <div><a class="logo" href="index.html"><img class="logo-svg" src="assets/logo.webp" alt="SEOToolsBazaar logo" width="40" height="40"><span class="logo-text">SEOTools<span>Bazaar</span></span></a>
+<script>
+(function(){
+var input=document.getElementById('q');
+if(!input)return;
+var box=input.closest('.search');
+var btn=box?box.querySelector('button'):null;
+var CATS={'backlink-tools':'Backlink Tools','on-page-seo-tools':'On-Page SEO Tools','technical-seo-tools':'Technical SEO Tools','content-keyword-tools':'Content & Keyword Tools','website-checker-tools':'Website Checker Tools'};
+var tools=[];
+document.querySelectorAll('.tool-card').forEach(function(card){
+  var link=card.querySelector('h3 a')||card.querySelector('a.open');
+  if(!link)return;
+  var parts=(card.dataset.name||'').trim().split(/\s+/);
+  var cat=CATS[parts[parts.length-1]]||'SEO Tools';
+  tools.push({title:link.textContent.trim(),href:link.getAttribute('href'),cat:cat,hay:((card.dataset.name||'')+' '+link.textContent).toLowerCase(),card:card});
+});
+var drop=document.createElement('div');
+drop.className='search-results';drop.id='searchResults';drop.setAttribute('role','listbox');
+drop.setAttribute('aria-label','Matching tools');drop.hidden=true;
+if(box)box.appendChild(drop);
+input.setAttribute('autocomplete','off');
+input.setAttribute('aria-expanded','false');
+input.setAttribute('aria-controls','searchResults');
+var current=[];
+function matches(q){
+  q=q.trim().toLowerCase();if(!q)return[];
+  var words=q.split(/\s+/);
+  return tools.filter(function(t){return words.every(function(w){return t.hay.indexOf(w)>-1;});})
+    .sort(function(a,b){
+      var at=a.title.toLowerCase(),bt=b.title.toLowerCase();
+      var as=at.indexOf(q)===0?0:(at.indexOf(q)>-1?1:2),bs=bt.indexOf(q)===0?0:(bt.indexOf(q)>-1?1:2);
+      return as-bs||a.title.localeCompare(b.title);
+    }).slice(0,8);
+}
+function closeDrop(){drop.hidden=true;input.setAttribute('aria-expanded','false');}
+function render(){
+  var q=input.value.trim();
+  current=matches(q);
+  drop.innerHTML='';
+  if(!q){closeDrop();return;}
+  if(!current.length){
+    var none=document.createElement('div');
+    none.className='search-none';
+    none.textContent='No tool found for \u201C'+q+'\u201D \u2014 try \u201Cbacklink\u201D, \u201Cmeta\u201D or \u201Cdns\u201D.';
+    drop.appendChild(none);
+  }else{
+    current.forEach(function(t){
+      var a=document.createElement('a');
+      a.className='search-result';a.href=t.href;a.setAttribute('role','option');
+      var name=document.createElement('span');name.className='search-result-name';name.textContent=t.title;
+      var cat=document.createElement('span');cat.className='search-result-cat';cat.textContent=t.cat;
+      a.appendChild(name);a.appendChild(cat);drop.appendChild(a);
+    });
+  }
+  drop.hidden=false;input.setAttribute('aria-expanded','true');
+}
+window.filterTools=function(){
+  var q=input.value.trim().toLowerCase();
+  var words=q?q.split(/\s+/):[];
+  tools.forEach(function(t){
+    t.card.style.display=(!words.length||words.every(function(w){return t.hay.indexOf(w)>-1;}))?'':'none';
+  });
+  render();
+};
+function goSearch(){
+  var q=input.value.trim();
+  if(!q){
+    var grid=document.querySelector('.tool-card');
+    if(grid)grid.scrollIntoView({behavior:'smooth',block:'center'});
+    input.focus();return;
+  }
+  var found=matches(q);
+  if(found.length){window.location.href=found[0].href;}
+  else{render();input.focus();}
+}
+if(btn){btn.type='button';btn.addEventListener('click',goSearch);}
+input.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();goSearch();}
+  else if(e.key==='Escape'){closeDrop();}
+  else if(e.key==='ArrowDown'&&!drop.hidden){
+    var first=drop.querySelector('.search-result');
+    if(first){e.preventDefault();first.focus();}
+  }
+});
+input.addEventListener('focus',function(){if(input.value.trim())render();});
+document.addEventListener('click',function(e){
+  if(box&&!box.contains(e.target))closeDrop();
+});
+drop.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeDrop();input.focus();}
+});
+})();
+</script><footer><div class="wrap"><div class="foot">
+    <div><a class="logo" href="index.html"><span class="logo-text">SEOTools<span>Bazaar</span></span></a>
     <p class="small">Free SEO tools online for backlinks, on-page SEO,<br>technical SEO, content and website checks.<br>Fast, private and no sign-up needed.</p></div>
     <div><span class="foot-head">Popular Tools</span><div><a href="html-backlink-generator.html">HTML Backlink Generator</a></div><div><a href="hyperlink-generator.html">Hyperlink Generator</a></div><div><a href="bbcode-generator.html">BBCode Generator</a></div><div><a href="meta-tag-generator.html">Meta Tag Generator</a></div><div><a href="slug-generator.html">URL Slug Generator</a></div><div><a href="anchor-text-generator.html">Anchor Text Generator</a></div></div>
     <div><span class="foot-head">Categories</span><div><a href="backlink-tools.html">Backlink Tools</a></div><div><a href="on-page-seo-tools.html">On-Page SEO Tools</a></div><div><a href="technical-seo-tools.html">Technical SEO Tools</a></div><div><a href="content-keyword-tools.html">Content & Keyword Tools</a></div><div><a href="website-checker-tools.html">Website Checker Tools</a></div></div>
