@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://seotoolsbazaar.github.io/sitemap.xml
